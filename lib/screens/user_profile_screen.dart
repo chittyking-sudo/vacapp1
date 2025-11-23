@@ -123,8 +123,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     if (value == null || value.isEmpty) {
                       return '请输入手机号';
                     }
-                    if (!RegExp(r'^1[3-9]\d{9}$').hasMatch(value)) {
-                      return '请输入有效的手机号';
+                    // 简化验证：只要是11位数字就有效
+                    if (!RegExp(r'^\d{11}$').hasMatch(value)) {
+                      return '请输入11位手机号';
                     }
                     return null;
                   },

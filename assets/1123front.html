@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D 交互主图</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+        }
+        #three-canvas {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        #text-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            pointer-events: none;
+            text-align: center;
+        }
+        .pixel-text {
+            font-family: 'Noto Sans Mono CJK SC', 'Courier New', monospace;
+            font-size: clamp(1rem, 6vw, 4rem);
+            color: #000000;
+            text-shadow: 
+                0.04em 0.04em 0 #000000,
+                -0.04em 0.04em 0 #000000,
+                0.04em -0.04em 0 #000000,
+                -0.04em -0.04em 0 #000000;
+            letter-spacing: 0.2em;
+            font-weight: 700;
+        }
+        .interactive-area {
+            width: 100vw;
+            height: 100vh;
+            cursor: move;
+        }
+        #start-button {
+            position: absolute;
+            bottom: 10%;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            pointer-events: auto;
+            padding: 16px 48px;
+            background: white;
+            color: #1A237E;
+            border: none;
+            border-radius: 28px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+            transition: all 0.3s ease;
+        }
+        #start-button:hover {
+            transform: translateX(-50%) translateY(-2px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container" class="interactive-area"></div>
+    <div id="text-overlay">
+        <h1 class="pixel-text select-none">平行宇宙的你</h1>
+    </div>
+    <button id="start-button" onclick="window.location.href='#/identity'">开启你的平行宇宙</button>
+
+    <script>
+        let scene, camera, renderer;
+        let networkPoints, outerRing;
+        let mouseX = 0, mouseY = 0;
+        const targetRotationX = new THREE.Vector2(0, 0);
+        const targetRotationY = new THREE.Vector2(0, 0);
+
+        function init() {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+            
+            const fov = 45;
+            const aspect = window.innerWidth / window.innerHeight;
+            const near = 0.1;
+            const far = 1000;
+            camera = new THREE.PerspectiveCamera(fov, aspect, near, far);
+            camera.position.z = 80;
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.domElement.id = 'three-canvas';
+            container.appendChild(renderer.domElement);
+
+            createNetworkPoints();
+            createOuterRing();
+
+            window.addEventListener('resize', onWindowResize);
+            document.addEventListener('mousemove', onMouseMove);
+            document.addEventListener('touchmove', onTouchMove, { passive: true });
+        }
+
+        function createNetworkPoints() {
+            const radius = 15;
+            const pointCount = 500;
+            const material = new THREE.PointsMaterial({ 
+                color: 0xa0b0c0,
+                size: 0.5,
+                sizeAttenuation: true,
+                transparent: true,
+                opacity: 0.8
+            });
+            
+            const points = [];
+            for (let i = 0; i < pointCount; i++) {
+                const phi = Math.acos(2 * Math.random() - 1);
+                const theta = Math.random() * Math.PI * 2;
+                const x = radius * Math.cos(theta) * Math.sin(phi);
+                const y = radius * Math.sin(theta) * Math.sin(phi);
+                const z = radius * Math.cos(phi);
+                points.push(x, y, z);
+            }
+
+            const geometry = new THREE.BufferGeometry();
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+            networkPoints = new THREE.Points(geometry, material);
+            scene.add(networkPoints);
+        }
+
+        function createOuterRing() {
+            const radius = 35;
+            const segments = 12;
+            const geometry = new THREE.BufferGeometry();
+            const positions = [];
+            const indices = [];
+            const material = new THREE.LineBasicMaterial({ 
+                color: 0xa0b0c0,
+                linewidth: 2, 
+                opacity: 0.8 
+            });
+
+            for (let i = 0; i < segments; i++) {
+                const angle = (i / segments) * Math.PI * 2;
+                positions.push(radius * Math.cos(angle), radius * Math.sin(angle), 0);
+            }
+            
+            for (let i = 0; i < segments; i++) {
+                indices.push(i, (i + 1) % segments);
+                if (segments > 2) {
+                    indices.push(i, (i + Math.floor(segments / 2)) % segments); 
+                    indices.push(i, (i + Math.floor(segments / 3)) % segments); 
+                }
+            }
+
+            geometry.setIndex(indices);
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+
+            outerRing = new THREE.LineSegments(geometry, material);
+            scene.add(outerRing);
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function onMouseMove(event) {
+            mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+            mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
+            targetRotationY.y = mouseX * 0.5;
+            targetRotationX.x = mouseY * 0.5;
+        }
+
+        function onTouchMove(event) {
+            if (event.touches.length > 0) {
+                const touch = event.touches[0];
+                mouseX = (touch.clientX / window.innerWidth) * 2 - 1;
+                mouseY = -(touch.clientY / window.innerHeight) * 2 + 1;
+                targetRotationY.y = mouseX * 0.5;
+                targetRotationX.x = mouseY * 0.5;
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const rotationSpeed = 0.05;
+            const autoRotationSpeedInner = 0.0005;
+            const autoRotationSpeedOuter = 0.0001;
+
+            if (networkPoints) {
+                networkPoints.rotation.y += (targetRotationY.y - networkPoints.rotation.y) * rotationSpeed;
+                networkPoints.rotation.x += (targetRotationX.x - networkPoints.rotation.x) * rotationSpeed;
+                networkPoints.rotation.y += autoRotationSpeedInner;
+                networkPoints.rotation.x += autoRotationSpeedInner / 2;
+            }
+
+            if (outerRing) {
+                outerRing.rotation.z += autoRotationSpeedOuter;
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        window.onload = function () {
+            init();
+            animate();
+        };
+    </script>
+</body>
+</html>

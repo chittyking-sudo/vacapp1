@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:page_transition/page_transition.dart';
 import '../providers/app_state.dart';
-import 'project_launch_screen.dart';
+import '../widgets/side_menu.dart';
+import 'worldview_generation_screen.dart';
 
 class WorldviewSelectionScreen extends StatefulWidget {
   const WorldviewSelectionScreen({super.key});
@@ -61,6 +62,19 @@ class _WorldviewSelectionScreenState extends State<WorldviewSelectionScreen> {
   Widget build(BuildContext context) {
     final appState = Provider.of<AppState>(context);
     
+    return Scaffold(
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: _buildMainContent(appState),
+          ),
+          const SideMenu(),
+        ],
+      ),
+    );
+  }
+  
+  Widget _buildMainContent(AppState appState) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('选择世界观'),
@@ -202,7 +216,7 @@ class _WorldviewSelectionScreenState extends State<WorldviewSelectionScreen> {
                           context,
                           PageTransition(
                             type: PageTransitionType.rightToLeft,
-                            child: const ProjectLaunchScreen(),
+                            child: const WorldviewGenerationScreen(),
                           ),
                         );
                       }

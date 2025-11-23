@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:page_transition/page_transition.dart';
 import '../providers/app_state.dart';
-import 'schedule_input_screen.dart';
+import '../widgets/side_menu.dart';
+import 'schedule_timeline_screen.dart';
 
 class IdentityFormScreen extends StatefulWidget {
   const IdentityFormScreen({super.key});
@@ -18,6 +19,19 @@ class _IdentityFormScreenState extends State<IdentityFormScreen> {
   Widget build(BuildContext context) {
     final appState = Provider.of<AppState>(context);
     
+    return Scaffold(
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: _buildMainContent(appState),
+          ),
+          const SideMenu(),
+        ],
+      ),
+    );
+  }
+  
+  Widget _buildMainContent(AppState appState) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('创建故事身份'),
@@ -221,7 +235,7 @@ class _IdentityFormScreenState extends State<IdentityFormScreen> {
                           context,
                           PageTransition(
                             type: PageTransitionType.rightToLeft,
-                            child: const ScheduleInputScreen(),
+                            child: const ScheduleTimelineScreen(),
                           ),
                         );
                       } else {
@@ -251,7 +265,9 @@ class _IdentityFormScreenState extends State<IdentityFormScreen> {
       ),
     );
   }
-  
+}
+
+extension _IdentityFormScreenWidgets on _IdentityFormScreenState {
   Widget _buildSectionTitle(String title) {
     return Text(
       title,

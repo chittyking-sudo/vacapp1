@@ -3,14 +3,14 @@ import 'dart:math' as math;
 import 'package:page_transition/page_transition.dart';
 import 'identity_form_screen.dart';
 
-class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+class HomeScreenNew extends StatefulWidget {
+  const HomeScreenNew({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  State<HomeScreenNew> createState() => _HomeScreenNewState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
+class _HomeScreenNewState extends State<HomeScreenNew> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   
   @override
@@ -33,15 +33,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF0D1B2A),
-              Color(0xFF1A237E),
-              Color(0xFF0D1B2A),
-            ],
-          ),
+          color: Colors.white, // 白色背景,匹配新HTML设计
         ),
         child: SafeArea(
           child: Column(
@@ -51,24 +43,32 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 flex: 2,
                 child: Stack(
                   children: [
-                    // Animated stars
-                    ...List.generate(50, (index) {
+                    // Network points (灰蓝色点阵)
+                    ...List.generate(200, (index) {
                       return AnimatedBuilder(
                         animation: _controller,
                         builder: (context, child) {
                           final random = math.Random(index);
-                          final x = random.nextDouble();
-                          final y = (random.nextDouble() + _controller.value) % 1.0;
-                          final size = random.nextDouble() * 3 + 1;
+                          // 在球面上分布点
+                          final phi = random.nextDouble() * math.pi * 2;
+                          final theta = random.nextDouble() * math.pi;
+                          final radius = 120.0;
+                          
+                          final centerX = MediaQuery.of(context).size.width / 2;
+                          final centerY = MediaQuery.of(context).size.height * 0.35;
+                          
+                          final rotatedPhi = phi + _controller.value * 0.5;
+                          final x = centerX + radius * math.sin(theta) * math.cos(rotatedPhi);
+                          final y = centerY + radius * math.sin(theta) * math.sin(rotatedPhi);
                           
                           return Positioned(
-                            left: MediaQuery.of(context).size.width * x,
-                            top: MediaQuery.of(context).size.height * 0.6 * y,
+                            left: x - 2,
+                            top: y - 2,
                             child: Container(
-                              width: size,
-                              height: size,
+                              width: 4,
+                              height: 4,
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: random.nextDouble() * 0.8 + 0.2),
+                                color: const Color(0xFFa0b0c0).withValues(alpha: 0.8),
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -77,28 +77,18 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       );
                     }),
                     
-                    // Central galaxy effect
+                    // Outer ring (外围十二边形)
                     Center(
                       child: AnimatedBuilder(
                         animation: _controller,
                         builder: (context, child) {
                           return Transform.rotate(
-                            angle: _controller.value * 2 * math.pi,
-                            child: Container(
-                              width: 200,
-                              height: 200,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: RadialGradient(
-                                  colors: [
-                                    Colors.white.withValues(alpha: 0.3),
-                                    Colors.blue.withValues(alpha: 0.2),
-                                    Colors.transparent,
-                                  ],
-                                ),
-                              ),
+                            angle: _controller.value * 0.1, // 缓慢旋转
+                            child: SizedBox(
+                              width: 280,
+                              height: 280,
                               child: CustomPaint(
-                                painter: GalaxyPainter(_controller.value),
+                                painter: OuterRingPainter(_controller.value),
                               ),
                             ),
                           );
@@ -111,27 +101,35 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          ShaderMask(
-                            shaderCallback: (bounds) => const LinearGradient(
-                              colors: [Colors.white, Colors.blue, Colors.white],
-                            ).createShader(bounds),
-                            child: const Text(
-                              '平行宇宙的你',
-                              style: TextStyle(
-                                fontSize: 42,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                                letterSpacing: 4,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Parallel Universe You',
+                          const Text(
+                            '平行时空游记',
                             style: TextStyle(
-                              fontSize: 14,
-                              color: Colors.white.withValues(alpha: 0.6),
-                              letterSpacing: 2,
+                              fontSize: 48,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.black,
+                              letterSpacing: 8,
+                              shadows: [
+                                Shadow(
+                                  offset: Offset(2, 2),
+                                  blurRadius: 0,
+                                  color: Colors.black,
+                                ),
+                                Shadow(
+                                  offset: Offset(-2, 2),
+                                  blurRadius: 0,
+                                  color: Colors.black,
+                                ),
+                                Shadow(
+                                  offset: Offset(2, -2),
+                                  blurRadius: 0,
+                                  color: Colors.black,
+                                ),
+                                Shadow(
+                                  offset: Offset(-2, -2),
+                                  blurRadius: 0,
+                                  color: Colors.black,
+                                ),
+                              ],
                             ),
                           ),
                         ],
@@ -196,15 +194,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       );
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: const Color(0xFF1A237E),
+                      backgroundColor: const Color(0xFF18206F),
+                      foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(28),
                       ),
                       elevation: 8,
                     ),
                     child: const Text(
-                      '开启你的平行宇宙',
+                      '开启你的平行时空之旅',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -222,41 +220,61 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 }
 
-class GalaxyPainter extends CustomPainter {
+class OuterRingPainter extends CustomPainter {
   final double progress;
   
-  GalaxyPainter(this.progress);
+  OuterRingPainter(this.progress);
   
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.3)
+      ..color = const Color(0xFFa0b0c0).withValues(alpha: 0.8)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2;
     
     final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.width / 2 * 0.85;
+    final segments = 12; // 十二边形
     
-    // Draw spiral arms
-    for (int i = 0; i < 3; i++) {
-      final path = Path();
-      final angleOffset = (i * 2 * math.pi / 3) + (progress * 2 * math.pi);
+    // 绘制十二边形外框
+    final path = Path();
+    for (int i = 0; i <= segments; i++) {
+      final angle = (i / segments) * 2 * math.pi;
+      final x = center.dx + radius * math.cos(angle - math.pi / 2);
+      final y = center.dy + radius * math.sin(angle - math.pi / 2);
       
-      for (double t = 0; t < 2 * math.pi; t += 0.1) {
-        final radius = 20 + t * 15;
-        final x = center.dx + radius * math.cos(t + angleOffset);
-        final y = center.dy + radius * math.sin(t + angleOffset);
-        
-        if (t == 0) {
-          path.moveTo(x, y);
-        } else {
-          path.lineTo(x, y);
-        }
+      if (i == 0) {
+        path.moveTo(x, y);
+      } else {
+        path.lineTo(x, y);
       }
+    }
+    canvas.drawPath(path, paint);
+    
+    // 绘制内部连接线
+    for (int i = 0; i < segments; i++) {
+      final angle1 = (i / segments) * 2 * math.pi;
+      final x1 = center.dx + radius * math.cos(angle1 - math.pi / 2);
+      final y1 = center.dy + radius * math.sin(angle1 - math.pi / 2);
       
-      canvas.drawPath(path, paint);
+      // 连接到对面的点
+      final oppositeIndex = (i + segments ~/ 2) % segments;
+      final angle2 = (oppositeIndex / segments) * 2 * math.pi;
+      final x2 = center.dx + radius * math.cos(angle2 - math.pi / 2);
+      final y2 = center.dy + radius * math.sin(angle2 - math.pi / 2);
+      
+      canvas.drawLine(Offset(x1, y1), Offset(x2, y2), paint);
+      
+      // 连接到1/3位置的点
+      final thirdIndex = (i + segments ~/ 3) % segments;
+      final angle3 = (thirdIndex / segments) * 2 * math.pi;
+      final x3 = center.dx + radius * math.cos(angle3 - math.pi / 2);
+      final y3 = center.dy + radius * math.sin(angle3 - math.pi / 2);
+      
+      canvas.drawLine(Offset(x1, y1), Offset(x3, y3), paint);
     }
   }
   
   @override
-  bool shouldRepaint(GalaxyPainter oldDelegate) => true;
+  bool shouldRepaint(OuterRingPainter oldDelegate) => true;
 }

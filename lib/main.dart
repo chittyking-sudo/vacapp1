@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'screens/home_screen.dart';
+import 'screens/home_screen_new.dart';
 import 'providers/app_state.dart';
 
 void main() async {
@@ -43,7 +43,7 @@ class MyApp extends StatelessWidget {
           foregroundColor: Color(0xFF1A237E),
         ),
       ),
-      home: const HomeScreen(),
+      home: HomeScreenNew(),
     );
   }
 }
